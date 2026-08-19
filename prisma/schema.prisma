@@ -1,0 +1,50 @@
+// Prisma schema for Annuaire-PMR
+// SQLite is used for a zero-config standalone MVP (see README for rationale).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime          @default(now())
+  places       AccessiblePlace[]
+}
+
+enum PlaceCategory {
+  RESTAURANT
+  COMMERCE
+  TRANSPORT
+  LOISIR
+  AUTRE
+}
+
+enum PlaceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AccessiblePlace {
+  id                 String        @id @default(cuid())
+  name               String
+  address            String
+  city               String
+  category           PlaceCategory
+  accessibilityNotes String
+  status             PlaceStatus   @default(PENDING)
+  submittedById      String
+  submittedBy        User          @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+  createdAt          DateTime      @default(now())
+
+  @@index([status])
+  @@index([city])
+}
